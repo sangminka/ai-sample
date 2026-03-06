@@ -13,4 +13,9 @@ import lombok.RequiredArgsConstructor;
 public class UserService {
     private final UserRepository userRepository;
 
+    public boolean usernameCheck(String username) {
+        Optional<User> userOP = userRepository.findByUsername(username);
+        return userOP.isPresent();
+    }
+
 }
