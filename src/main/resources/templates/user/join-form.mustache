@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Join</title>
+    <style>
+        .container {
+            width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        .address-group {
+            display: flex;
+            gap: 5px;
+        }
+
+        .address-group input {
+            flex: 1;
+        }
+
+        .address-group .btn-address {
+            width: auto;
+            padding: 8px;
+            background-color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Join Form</h1>
+    <form action="/join" method="post">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email">
+        </div>
+
+        <hr>
+        <h3>Address Info</h3>
+        <div class="form-group address-group">
+            <input type="text" id="postcode" name="postcode" placeholder="Postcode" readonly>
+            <input type="button" class="btn btn-address" onclick="execDaumPostcode()" value="Find Postcode">
+        </div>
+        <div class="form-group">
+            <input type="text" id="address" name="address" placeholder="Address" readonly>
+        </div>
+        <div class="form-group">
+            <input type="text" id="detailAddress" name="detailAddress" placeholder="Detail Address">
+        </div>
+        <div class="form-group">
+            <input type="text" id="extraAddress" name="extraAddress" placeholder="Extra Address" readonly>
+        </div>
+
+        <button type="submit" class="btn">Register</button>
+    </form>
+</div>
+
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+    function execDaumPostcode() {
+        new daum.Postcode({
+            oncomplete: function (data) {
+                // 1. 도로명 주소 변수 추출
+                let addr = data.roadAddress;
+
+                // 2. 참고항목(건물명 등) 조립 로직
+                let extraAddr = "";
+                if (data.bname !== "" && /[동|로|가]$/g.test(data.bname))
+                    extraAddr += data.bname;
+                if (data.buildingName !== "" && data.apartment === "Y") {
+                    extraAddr +=
+                        extraAddr !== "" ? ", " + data.buildingName : data.buildingName;
+                }
+                if (extraAddr !== "") extraAddr = " (" + extraAddr + ")";
+
+                // 3. DOM 필드에 데이터 매핑
+                document.querySelector("#postcode").value = data.zonecode;
+                document.querySelector("#address").value = addr;
+                document.querySelector("#extraAddress").value = extraAddr;
+
+                // 4. 상세주소 필드로 포커스 이동
+                document.querySelector("#detailAddress").focus();
+            },
+        }).open();
+    }
+</script>
+</body>
+</html>
