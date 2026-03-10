@@ -35,3 +35,14 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# Gradle cache
+.gradle
+.gradle-user-home
+
+# Build
+build/
+
+# IntelliJ
+.idea
+*.iml
